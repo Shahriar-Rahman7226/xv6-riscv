@@ -21,3 +21,11 @@
 #define SYS_mkdir  20
 #define SYS_close  21
 #define SYS_sync   22
+#define SYS_rescue_add          23
+#define SYS_rescue_get          24
+#define SYS_rescue_update       25
+#define SYS_rescue_send         26
+#define SYS_rescue_receive      27
+#define SYS_rescue_generate     28
+#define SYS_rescue_get_task     29
+#define SYS_rescue_update_task  30

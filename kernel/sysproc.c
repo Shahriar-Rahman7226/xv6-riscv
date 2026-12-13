@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "rescue.h"
 
 uint64
 sys_exit(void)
@@ -109,4 +110,111 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_rescue_add(void)
+{
+    uint64 addr;
+    struct survivor s;
+    struct proc *p = myproc();
+
+    argaddr(0, &addr);
+
+    if (copyin(p->pagetable, p->sz, (char *)&s,
+               addr, sizeof(s)) < 0)
+        return -1;
+
+    return rescue_add(&s);
+}
+
+uint64
+sys_rescue_get(void)
+{
+    int id;
+    uint64 addr;
+    struct survivor s;
+    struct proc *p = myproc();
+
+    argint(0, &id);
+    argaddr(1, &addr);
+
+    if (rescue_get(id, &s) < 0)
+        return -1;
+
+    if (copyout(p->pagetable, p->sz, addr,
+                (char *)&s, sizeof(s)) < 0)
+        return -1;
+
+    return 0;
+}
+
+uint64
+sys_rescue_update(void)
+{
+    int id, status;
+
+    argint(0, &id);
+    argint(1, &status);
+
+    return rescue_update_status(id, status);
+}
+
+uint64
+sys_rescue_send(void)
+{
+    int pid, msg;
+
+    argint(0, &pid);
+    argint(1, &msg);
+
+    return rescue_send(pid, msg);
+}
+
+uint64
+sys_rescue_receive(void)
+{
+    return rescue_receive();
+}
+
+uint64
+sys_rescue_generate(void)
+{
+    int id;
+
+    argint(0, &id);
+
+    return rescue_generate_task(id);
+}
+
+uint64
+sys_rescue_get_task(void)
+{
+    int id;
+    uint64 addr;
+    struct rescue_task t;
+    struct proc *p = myproc();
+
+    argint(0, &id);
+    argaddr(1, &addr);
+
+    if (rescue_get_task(id, &t) < 0)
+        return -1;
+
+    if (copyout(p->pagetable, p->sz, addr,
+                (char *)&t, sizeof(t)) < 0)
+        return -1;
+
+    return 0;
+}
+
+uint64
+sys_rescue_update_task(void)
+{
+    int id, status;
+
+    argint(0, &id);
+    argint(1, &status);
+
+    return rescue_update_task_status(id, status);
 }

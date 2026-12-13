@@ -43,3 +43,13 @@ entry("sbrk");
 entry("pause");
 entry("uptime");
 entry("sync");
+
+# Rescue system calls
+entry("rescue_add");
+entry("rescue_get");
+entry("rescue_update");
+entry("rescue_send");
+entry("rescue_receive");
+entry("rescue_generate");
+entry("rescue_get_task");
+entry("rescue_update_task");

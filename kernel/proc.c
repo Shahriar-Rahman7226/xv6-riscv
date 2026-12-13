@@ -124,6 +124,10 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  
+  // Initialize rescue IPC
+  p->rescue_msg = 0;
+  p->rescue_msg_valid = 0;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -700,4 +704,49 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+
+// Send a rescue message to another process.
+int
+rescue_send(int pid, int msg)
+{
+  struct proc *p;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+
+    if (p->pid == pid && p->state != UNUSED) {
+      p->rescue_msg = msg;
+      p->rescue_msg_valid = 1;
+
+      release(&p->lock);
+      return 0;
+    }
+
+    release(&p->lock);
+  }
+
+  return -1;
+}
+
+// Receive a rescue message.
+int
+rescue_receive(void)
+{
+  struct proc *p = myproc();
+  int msg;
+
+  acquire(&p->lock);
+
+  if (!p->rescue_msg_valid) {
+    release(&p->lock);
+    return -1;
+  }
+
+  msg = p->rescue_msg;
+  p->rescue_msg_valid = 0;
+
+  release(&p->lock);
+
+  return msg;
 }

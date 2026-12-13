@@ -1,3 +1,4 @@
+#include "../kernel/rescue.h"
 #define SBRK_ERROR ((char *)-1)
 
 struct stat;
@@ -25,6 +26,16 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
+
+// Rescue system calls
+int rescue_add(struct survivor *);
+int rescue_get(int, struct survivor *);
+int rescue_update(int, int);
+int rescue_send(int, int);
+int rescue_receive(void);
+int rescue_generate(int);
+int rescue_get_task(int, struct rescue_task *);
+int rescue_update_task(int, int);
 
 // ulib.c
 int stat(const char *, struct stat *);

@@ -1,3 +1,5 @@
+#include "rescue.h"
+
 // clang-format off
 struct buf;
 struct context;
@@ -185,3 +187,16 @@ void            virtio_disk_intr(void);
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))
 void rescueinit(void);
+
+// rescue.c
+void rescueinit(void);
+int rescue_add(struct survivor *s);
+int rescue_get(int id, struct survivor *result);
+int rescue_update_status(int id, int status);
+int rescue_generate_task(int survivor_id);
+int rescue_get_task(int task_id, struct rescue_task *result);
+int rescue_update_task_status(int task_id, int status);
+
+// Rescue IPC (proc.c)
+int rescue_send(int pid, int msg);
+int rescue_receive(void);
