@@ -132,9 +132,10 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 .PRECIOUS: %.o
 
 UPROGS=\
+	$U/_rsharedtest\
 	$U/_rescueipctest\
 	$U/_rescuetasktest\
-        $U/_rescuetest\
+    $U/_rescuetest\
 	$U/_cat\
 	$U/_echo\
 	$U/_forktest\
